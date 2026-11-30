@@ -840,7 +840,13 @@
         sound._seek = seek;
         sound._start = start;
         sound._stop = stop;
-        sound._loop = !!(sound._loop || self._sprite[sprite][2]);
+        // HOW-SPRITE-OVERRIDE: instance-level loop setting must override
+        // the sprite default. Only fall back to sprite when _loop has not
+        // been explicitly set on this sound instance.
+        if (!sound._loopSet) {
+          sound._loop = !!(sound._loop || self._sprite[sprite][2]);
+        }
+        // HOW-SPRITE-OVERRIDE-END
       };
 
       // End the sound instantly if seek is at the end.
@@ -1467,6 +1473,12 @@
 
         if (sound) {
           sound._loop = loop;
+          if (typeof id !== 'undefined') {
+            // HOW-SPRITE-OVERRIDE: mark that this sound's _loop was
+            // explicitly set per-instance, so it overrides sprite defaults.
+            sound._loopSet = true;
+            // HOW-SPRITE-OVERRIDE-END
+          }
           if (self._webAudio && sound._node && sound._node.bufferSource) {
             sound._node.bufferSource.loop = loop;
             if (loop) {
@@ -1961,7 +1973,10 @@
       }
 
       // Should this sound loop?
-      var loop = !!(sound._loop || self._sprite[sprite][2]);
+      // HOW-SPRITE-OVERRIDE: instance-level loop setting must override
+      // the sprite default when determining whether to restart playback.
+      var loop = sound._loopSet ? sound._loop : !!(sound._loop || self._sprite[sprite][2]);
+      // HOW-SPRITE-OVERRIDE-END
 
       // Fire the ended event.
       self._emit('end', sound._id);
@@ -2218,6 +2233,7 @@
       // Setup the default parameters.
       self._muted = parent._muted;
       self._loop = parent._loop;
+      self._loopSet = false;
       self._volume = parent._volume;
       self._rate = parent._rate;
       self._seek = 0;
@@ -2292,6 +2308,7 @@
       // Reset all of the parameters of this sound.
       self._muted = parent._muted;
       self._loop = parent._loop;
+      self._loopSet = false;
       self._volume = parent._volume;
       self._rate = parent._rate;
       self._seek = 0;
