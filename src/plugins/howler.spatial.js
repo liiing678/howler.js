@@ -593,6 +593,19 @@
       if (self._stereo) {
         parent.stereo(self._stereo);
       } else if (self._pos) {
+        // When reusing an existing spatial panner, sync its cone attributes
+        // with the freshly-reset group-level pannerAttr so stale per-sound
+        // values (e.g. coneOuterGain) from the previous play are overwritten.
+        if (self._panner && !self._panner.pan) {
+          self._panner.coneInnerAngle = self._pannerAttr.coneInnerAngle;
+          self._panner.coneOuterAngle = self._pannerAttr.coneOuterAngle;
+          self._panner.coneOuterGain = self._pannerAttr.coneOuterGain;
+          self._panner.distanceModel = self._pannerAttr.distanceModel;
+          self._panner.maxDistance = self._pannerAttr.maxDistance;
+          self._panner.refDistance = self._pannerAttr.refDistance;
+          self._panner.rolloffFactor = self._pannerAttr.rolloffFactor;
+          self._panner.panningModel = self._pannerAttr.panningModel;
+        }
         parent.pos(self._pos[0], self._pos[1], self._pos[2], self._id);
       } else if (self._panner) {
         // Disconnect the panner.
